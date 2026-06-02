@@ -2,8 +2,8 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "commonjs",
-    "outDir": "./dist",
-    "rootDir": "./src",
+    "outDir": "/app/dist",
+    "rootDir": "/app",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -12,5 +12,5 @@
     "sourceMap": true,
     "declaration": false
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "../common/**/*"]
 }

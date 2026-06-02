@@ -19,6 +19,8 @@ flowchart LR
   Gateway --> Orders[orders-service :3103]
   Orders --> Users
   Orders --> Catalog
+  Orders -->|publica evento| RMQ[(RabbitMQ :5672)]
+  RMQ -->|consome| Notify[notification-service :3104]
 ```
 
 ## Tecnologias
@@ -27,7 +29,8 @@ flowchart LR
 - **Express** — camada HTTP
 - **sql.js** — SQLite via WebAssembly (sem compilação nativa)
 - **Docker + Compose** — isolamento por container
-- **Fetch API nativa** — comunicação síncrona entre serviços
+- **Axios** — comunicação síncrona entre serviços com retry e circuit breaker
+- **RabbitMQ** — mensageria assíncrona para eventos de domínio
 
 ## Pré-requisitos
 
@@ -47,6 +50,9 @@ Isso sobe todos os serviços em containers:
 | Users Service | 3001 | 3101 |
 | Catalog Service | 3002 | 3102 |
 | Orders Service | 3003 | 3103 |
+| Notification Service | 3004 | 3104 |
+| RabbitMQ (AMQP) | 5672 | 5672 |
+| RabbitMQ (Management UI) | 15672 | 15672 |
 
 ### Desenvolvimento local (sem Docker)
 
@@ -77,6 +83,8 @@ npm run migrate
 - `users-service` (`http://localhost:3101`): `GET /health`, `GET /users`, `POST /users`
 - `catalog-service` (`http://localhost:3102`): `GET /health`, `GET /products`, `POST /products`
 - `orders-service` (`http://localhost:3103`): `GET /health`, `GET /orders`, `POST /orders`
+- `notification-service` (`http://localhost:3104`): `GET /health`, `GET /notifications`
+- `RabbitMQ Management` (`http://localhost:15672`): login `guest` / `guest`
 
 ## Exemplos
 
@@ -93,12 +101,15 @@ curl -X POST http://localhost:3005/api/users \
 curl -X POST http://localhost:3005/api/orders \
   -H "Content-Type: application/json" \
   -d '{"userId":1,"productId":101,"quantity":2}'
+
+# Ver notificações geradas pelo evento order.created
+curl http://localhost:3104/notifications
 ```
 
 ## Próximos passos sugeridos
 
-- Mensageria assíncrona com RabbitMQ/Kafka para eventos de domínio
 - Service Discovery (Consul ou Docker DNS)
-- Circuit breaker (opossum) e retry com Axios
 - Logs estruturados (pino)
 - Testes entre serviços
+- Autenticação JWT no API Gateway
+- OpenAPI/Swagger para documentação dos endpoints

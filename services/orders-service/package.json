@@ -7,12 +7,17 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "amqplib": "^0.10.7",
+    "axios": "^1.7.9",
     "express": "^5.2.1",
+    "opossum": "^8.1.4",
     "sql.js": "^1.11.0"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.7",
     "@types/express": "^5.0.1",
     "@types/node": "^22.14.1",
+    "@types/opossum": "^8.1.9",
     "@types/sql.js": "^1.4.11",
     "typescript": "^5.8.3"
   }

@@ -1,7 +1,21 @@
 services:
 
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   users-service:
-    build: ./services/users-service
+    build:
+      context: .
+      dockerfile: services/users-service/Dockerfile
     ports:
       - "3101:3001"
     environment:
@@ -14,9 +28,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   catalog-service:
-    build: ./services/catalog-service
+    build:
+      context: .
+      dockerfile: services/catalog-service/Dockerfile
     ports:
       - "3102:3002"
     environment:
@@ -29,9 +46,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   orders-service:
-    build: ./services/orders-service
+    build:
+      context: .
+      dockerfile: services/orders-service/Dockerfile
     ports:
       - "3103:3003"
     environment:
@@ -39,6 +59,7 @@ services:
       - DB_PATH=/app/data/orders.db
       - USERS_SERVICE_URL=http://users-service:3001
       - CATALOG_SERVICE_URL=http://catalog-service:3002
+      - RABBIT_URL=amqp://rabbitmq
     volumes:
       - ./data:/app/data
     depends_on:
@@ -46,14 +67,38 @@ services:
         condition: service_healthy
       catalog-service:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3003/health"]
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    ports:
+      - "3104:3004"
+    environment:
+      - PORT=3004
+      - RABBIT_URL=amqp://rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3004/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
   api-gateway:
-    build: ./services/api-gateway
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
     ports:
       - "3005:3000"
     environment:
@@ -64,3 +109,4 @@ services:
     depends_on:
       orders-service:
         condition: service_healthy
+    restart: unless-stopped

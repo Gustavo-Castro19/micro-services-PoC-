@@ -7,11 +7,17 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "amqplib": "^0.10.7",
+    "axios": "^1.7.9",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "opossum": "^8.1.4"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.7",
     "@types/express": "^5.0.1",
     "@types/node": "^22.14.1",
+    "@types/opossum": "^8.1.9",
     "typescript": "^5.8.3"
   }
 }

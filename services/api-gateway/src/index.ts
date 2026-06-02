@@ -1,4 +1,8 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
+import rateLimit from 'express-rate-limit';
+import axios from 'axios';
+import { createHttpClient } from '../../common/http-client';
+import { createServiceBreaker } from '../../common/circuit-breaker';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -6,31 +10,43 @@ const usersServiceUrl = process.env.USERS_SERVICE_URL || 'http://localhost:3001'
 const catalogServiceUrl = process.env.CATALOG_SERVICE_URL || 'http://localhost:3002';
 const ordersServiceUrl = process.env.ORDERS_SERVICE_URL || 'http://localhost:3003';
 
+const usersBreaker = createServiceBreaker('users-service', createHttpClient(usersServiceUrl));
+const catalogBreaker = createServiceBreaker('catalog-service', createHttpClient(catalogServiceUrl));
+const ordersBreaker = createServiceBreaker('orders-service', createHttpClient(ordersServiceUrl));
+
+const limiter = rateLimit({
+  windowMs: 60_000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Muitas requisições. Tente novamente em breve.' },
+});
+
 app.use(express.json());
+app.use('/api/', limiter);
 
-async function proxyJson(res: Response, targetUrl: string, method: string, body?: unknown) {
+async function proxyRequest(
+  res: Response,
+  breaker: ReturnType<typeof createServiceBreaker>,
+  method: string,
+  path: string,
+  body?: unknown,
+) {
   try {
-    const headers: Record<string, string> = {
-      Accept: 'application/json',
-    };
-
+    const config: Record<string, unknown> = { method, url: path };
     if (body !== undefined) {
-      headers['Content-Type'] = 'application/json; charset=utf-8';
+      config.data = body;
     }
 
-    const fetchOptions: RequestInit = {
-      method,
-      headers,
-    };
-
-    if (body !== undefined) {
-      fetchOptions.body = JSON.stringify(body);
+    const response = await breaker.request(config);
+    res.status(response.status).json(response.data);
+  } catch (error: unknown) {
+    if (axios.isAxiosError(error)) {
+      const status = error.response?.status || 502;
+      const data = error.response?.data || { error: `Falha ao comunicar com o serviço: ${error.message}` };
+      res.status(status).json(data);
+      return;
     }
-
-    const proxiedResponse = await fetch(targetUrl, fetchOptions);
-    const responseBody = await proxiedResponse.json();
-    res.status(proxiedResponse.status || 502).json(responseBody);
-  } catch (error) {
     const message = error instanceof Error ? error.message : 'Erro desconhecido';
     res.status(502).json({ error: `Falha ao comunicar com o serviço: ${message}` });
   }
@@ -50,35 +66,35 @@ app.get('/api/health', (_req: Request, res: Response) => {
 });
 
 app.get('/api/users', async (_req: Request, res: Response) => {
-  await proxyJson(res, `${usersServiceUrl}/users`, 'GET');
+  await proxyRequest(res, usersBreaker, 'GET', '/users');
 });
 
 app.get('/api/users/:id', async (req: Request, res: Response) => {
-  await proxyJson(res, `${usersServiceUrl}/users/${req.params.id}`, 'GET');
+  await proxyRequest(res, usersBreaker, 'GET', `/users/${req.params.id}`);
 });
 
 app.post('/api/users', async (req: Request, res: Response) => {
-  await proxyJson(res, `${usersServiceUrl}/users`, 'POST', req.body);
+  await proxyRequest(res, usersBreaker, 'POST', '/users', req.body);
 });
 
 app.get('/api/products', async (_req: Request, res: Response) => {
-  await proxyJson(res, `${catalogServiceUrl}/products`, 'GET');
+  await proxyRequest(res, catalogBreaker, 'GET', '/products');
 });
 
 app.get('/api/products/:id', async (req: Request, res: Response) => {
-  await proxyJson(res, `${catalogServiceUrl}/products/${req.params.id}`, 'GET');
+  await proxyRequest(res, catalogBreaker, 'GET', `/products/${req.params.id}`);
 });
 
 app.post('/api/products', async (req: Request, res: Response) => {
-  await proxyJson(res, `${catalogServiceUrl}/products`, 'POST', req.body);
+  await proxyRequest(res, catalogBreaker, 'POST', '/products', req.body);
 });
 
 app.get('/api/orders', async (_req: Request, res: Response) => {
-  await proxyJson(res, `${ordersServiceUrl}/orders`, 'GET');
+  await proxyRequest(res, ordersBreaker, 'GET', '/orders');
 });
 
 app.post('/api/orders', async (req: Request, res: Response) => {
-  await proxyJson(res, `${ordersServiceUrl}/orders`, 'POST', req.body);
+  await proxyRequest(res, ordersBreaker, 'POST', '/orders', req.body);
 });
 
 app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
