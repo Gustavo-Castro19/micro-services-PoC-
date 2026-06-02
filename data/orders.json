@@ -1,0 +1,78 @@
+[
+  {
+    "id": 1,
+    "userId": 4,
+    "productId": 104,
+    "quantity": 2,
+    "totalPrice": 560,
+    "status": "created",
+    "user": {
+      "id": 4,
+      "name": "Daniel Costa",
+      "email": "daniel@demo.local"
+    },
+    "product": {
+      "id": 104,
+      "name": "Teclado mec�nico",
+      "price": 280
+    },
+    "createdAt": "2026-06-01T22:58:22.366Z"
+  },
+  {
+    "id": 2,
+    "userId": 2,
+    "productId": 102,
+    "quantity": 4,
+    "totalPrice": 480,
+    "status": "created",
+    "user": {
+      "id": 2,
+      "name": "Bruno Lima",
+      "email": "bruno@demo.local"
+    },
+    "product": {
+      "id": 102,
+      "name": "Mouse sem fio",
+      "price": 120
+    },
+    "createdAt": "2026-06-01T23:55:46.602Z"
+  },
+  {
+    "id": 3,
+    "userId": 5,
+    "productId": 105,
+    "quantity": 2,
+    "totalPrice": 560,
+    "status": "created",
+    "user": {
+      "id": 5,
+      "name": "Eva Lima",
+      "email": "eva@demo.local"
+    },
+    "product": {
+      "id": 105,
+      "name": "Teclado mecanico",
+      "price": 280
+    },
+    "createdAt": "2026-06-02T00:35:35.433Z"
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "productId": 101,
+    "quantity": 1,
+    "totalPrice": 4500,
+    "status": "created",
+    "user": {
+      "id": 1,
+      "name": "Ana Souza",
+      "email": "ana@demo.local"
+    },
+    "product": {
+      "id": 101,
+      "name": "Notebook",
+      "price": 4500
+    },
+    "createdAt": "2026-06-02T00:47:10.682Z"
+  }
+]

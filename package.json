@@ -1,0 +1,26 @@
+{
+  "name": "micro-services-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo didática de arquitetura de microserviços em Express.",
+  "scripts": {
+    "start": "docker compose up --build",
+    "start:detached": "docker compose up --build -d",
+    "stop": "docker compose down",
+    "dev": "concurrently -n users,catalog,orders,gateway -c blue,green,yellow,red \"tsx watch services/users-service/src/index.ts\" \"tsx watch services/catalog-service/src/index.ts\" \"tsx watch services/orders-service/src/index.ts\" \"tsx watch services/api-gateway/src/index.ts\"",
+    "build": "tsc",
+    "migrate": "tsx scripts/migrate-json-to-sqlite.ts"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "sql.js": "^1.11.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.14.1",
+    "@types/sql.js": "^1.4.11",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}

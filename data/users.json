@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "name": "Ana Souza",
+    "email": "ana@demo.local"
+  },
+  {
+    "id": 2,
+    "name": "Bruno Lima",
+    "email": "bruno@demo.local"
+  },
+  {
+    "id": 3,
+    "name": "Carla Mendes",
+    "email": "carla@demo.local"
+  },
+  {
+    "id": 4,
+    "name": "Daniel Costa",
+    "email": "daniel@demo.local"
+  },
+  {
+    "id": 5,
+    "name": "Eva Lima",
+    "email": "eva@demo.local"
+  }
+]

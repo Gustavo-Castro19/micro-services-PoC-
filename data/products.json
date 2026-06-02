@@ -1,0 +1,27 @@
+[
+  {
+    "id": 101,
+    "name": "Notebook",
+    "price": 4500
+  },
+  {
+    "id": 102,
+    "name": "Mouse sem fio",
+    "price": 120
+  },
+  {
+    "id": 103,
+    "name": "Monitor 24\"",
+    "price": 950
+  },
+  {
+    "id": 104,
+    "name": "Teclado mec�nico",
+    "price": 280
+  },
+  {
+    "id": 105,
+    "name": "Teclado mecanico",
+    "price": 280
+  }
+]
